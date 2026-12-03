@@ -60,8 +60,10 @@ abstract class Ori::App
     harness.frame
     puts harness.state_json
     STDOUT.flush
-    # Read key bytes from ARGF (stdin or pipe), output state after each
-    while (byte = ARGF.read_byte)
+    # Read key bytes from STDIN explicitly. ARGF would treat ARGV entries such
+    # as `--headless` as file names and raise "Error opening file with mode 'r'";
+    # an empty or closed stdin simply ends the loop instead of raising.
+    while (byte = STDIN.read_byte)
       ch = byte.chr
       next if ch.ascii_control? && ch != '\n'
       k = ch == '\n' ? Ori::Key.new(code: :enter) : Ori::Key.new(text: ch.to_s)
